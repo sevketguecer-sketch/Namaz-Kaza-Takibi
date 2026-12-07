@@ -1,0 +1,542 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kaza Namazı Takibi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Düzen: zümrüt hero bandı, altında tek sütun; hesap paneli ve vakit satırları */
+:root {
+  --bg: #f2f6f3;
+  --surface: #ffffff;
+  --fg: #10261c;
+  --muted: #58705f;
+  --line: #d3e0d8;
+  --soft: #e3eee7;
+  --primary: #0e5a3d;
+  --on-primary: #f7f3e3;
+  --gold: #a87f2c;
+  --danger: #9a3b2e;
+  --hero-bg: #0b4a33;
+  --hero-fg: #f5efd9;
+  --hero-gold: #e0c370;
+  --display: 'Amiri', 'Noto Naskh Arabic', 'Times New Roman', serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1611; --surface: #11231a; --fg: #e5eee8; --muted: #8fa89a; --line: #21372b;
+    --soft: #17301f; --primary: #3fae7c; --on-primary: #04130b; --gold: #d8b45c; --danger: #e08a7a;
+    --hero-bg: #0a3b29;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1611; --surface: #11231a; --fg: #e5eee8; --muted: #8fa89a; --line: #21372b;
+  --soft: #17301f; --primary: #3fae7c; --on-primary: #04130b; --gold: #d8b45c; --danger: #e08a7a;
+  --hero-bg: #0a3b29;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+h1, h2 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+.wrap {
+  max-width: 720px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Hero */
+.hero { background: var(--hero-bg); color: var(--hero-fg); position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; opacity: .9;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e0c370' stroke-opacity='.2' stroke-width='1'%3E%3Crect x='14' y='14' width='36' height='36'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+.hero .wrap { position: relative; padding-block: 26px 30px; text-align: center; }
+.bismillah { font-family: var(--display); font-size: 1.7rem; line-height: 1.6; color: var(--hero-gold); }
+.hero h1 { font-size: 2.3rem; line-height: 1.15; margin-top: 6px; }
+.lead { margin: 10px auto 0; max-width: 34ch; color: var(--hero-fg); opacity: .9; }
+
+/* Panels */
+.main { display: flex; flex-direction: column; gap: 18px; padding-block: 20px 36px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.panel h2 { font-size: 1.45rem; display: flex; align-items: center; margin-bottom: 14px; }
+.star { position: relative; width: 12px; height: 12px; margin-right: 12px; flex: none; }
+.star::before, .star::after { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--gold); }
+.star::after { transform: rotate(45deg); }
+
+/* Form */
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label, .lbl { font-weight: 600; font-size: .9rem; }
+input[type="date"], input[type="number"] {
+  width: 100%; min-height: 44px; padding: 0 12px; font: inherit; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.hint { font-size: .8rem; color: var(--muted); }
+.preview { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.preview .sum { margin-bottom: 12px; }
+.preview .none { color: var(--danger); }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tfoot td { font-weight: 700; border-bottom: 0; }
+.ar { font-family: var(--display); color: var(--gold); font-size: 1.15rem; margin-left: 6px; font-weight: 400; }
+.actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Buttons */
+.btn {
+  min-height: 44px; padding: 0 16px; border-radius: 10px; font: 600 .95rem var(--body);
+  border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn.primary { background: var(--primary); color: var(--on-primary); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.icon { min-width: 44px; padding: 0; font-size: 1.2rem; }
+.btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Tracker */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat .n { display: block; font-size: 1.55rem; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat .l { font-size: .78rem; color: var(--muted); }
+.bar { height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width .25s; }
+.bar.total i { background: var(--gold); }
+.progress-line { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.rows { list-style: none; margin: 18px 0 0; padding: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.who { flex: 1 1 150px; min-width: 0; }
+.nm { font-weight: 600; font-size: 1.05rem; }
+.meta { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rem { text-align: right; min-width: 78px; }
+.rem .n { display: block; font-size: 1.9rem; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.rem .l { font-size: .75rem; color: var(--muted); }
+.ctrl { display: flex; gap: 8px; }
+.row .bar { flex: 1 1 100%; }
+.dayrow { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.sub { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.sub h3 { margin: 0 0 8px; font-size: .95rem; }
+.inline { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.inline .field { width: 150px; }
+#planOut { margin-top: 10px; }
+details { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.editgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 12px; }
+.confirm { margin-top: 12px; padding: 12px; border: 1px solid var(--danger); border-radius: 10px; }
+.confirm p { margin-bottom: 10px; }
+.empty { border-style: dashed; color: var(--muted); }
+.note { font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: 8px; padding-inline: 2px; }
+.note em { font-style: normal; color: var(--fg); }
+
+/* Ayetler ve hadisler */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--soft); border-radius: 12px; }
+.tab { min-height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 .9rem var(--body); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--primary); box-shadow: 0 0 0 1px var(--line); }
+.tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.quotes { list-style: none; margin: 10px 0 0; padding: 0; }
+.quote { padding: 16px 0; border-top: 1px solid var(--line); min-width: 0; }
+.quote:first-child { border-top: 0; }
+.q-ar { font-family: var(--display); font-size: 1.55rem; line-height: 1.95; text-align: right; }
+.q-tr { margin-top: 4px; }
+.q-had { font-family: var(--display); font-size: 1.2rem; line-height: 1.6; }
+.q-src { margin-top: 6px; font-size: .78rem; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+@media (max-width: 420px) { .hero h1 { font-size: 2rem; } .panel { padding: 16px 14px; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <h1>Kaza Namazı Takibi</h1>
+    <p class="lead">Bülûğdan sonra kılmadığın namazları hesapla, kıldıkça düş.</p>
+  </div>
+</header>
+
+<main class="wrap main">
+  <section class="panel" aria-labelledby="h-calc">
+    <h2 id="h-calc"><span class="star" aria-hidden="true"></span>Kazalarını hesapla</h2>
+    <form id="calc" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="birth">Doğum tarihi</label>
+          <input type="date" id="birth">
+          <span class="hint" id="birthHint">Örnek tarih. Kendi doğum tarihini gir.</span>
+        </div>
+        <div class="field">
+          <label for="age">Bülûğ yaşı</label>
+          <input type="number" id="age" min="9" max="18" inputmode="numeric">
+          <span class="hint">Varsayılan 15. Farklı biliyorsan değiştir.</span>
+        </div>
+        <div class="field">
+          <label for="start">Düzenli kılmaya başladığım tarih</label>
+          <input type="date" id="start">
+          <span class="hint">Hâlâ düzenli kılmıyorsan bugünü bırak.</span>
+        </div>
+        <div class="field">
+          <label for="exclude">Düşülecek gün sayısı</label>
+          <input type="number" id="exclude" min="0" inputmode="numeric">
+          <span class="hint">Namaz kıldığın günler, hayız ve nifas günleri gibi.</span>
+        </div>
+      </div>
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="actions">
+        <button type="submit" class="btn primary" id="save">Kaydet ve takibe başla</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel empty" id="trackerEmpty">
+    <p>Hesaplayıp kaydettikten sonra takip listen burada görünür.</p>
+  </section>
+
+  <section class="panel" id="tracker" hidden aria-labelledby="h-track">
+    <h2 id="h-track"><span class="star" aria-hidden="true"></span>Kaza takibi</h2>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><span class="n" id="stRem">0</span><span class="l">Kalan vakit</span></div>
+      <div class="stat"><span class="n" id="stRek">0</span><span class="l">Kalan rekat</span></div>
+      <div class="stat"><span class="n" id="stToday">0</span><span class="l">Bugün kılınan</span></div>
+    </div>
+    <div class="progress-line"><span>Toplam ilerleme</span><span id="pctTxt">%0</span></div>
+    <div class="bar total" role="progressbar" aria-label="Toplam ilerleme" aria-valuemin="0" aria-valuemax="100" id="pctBar"><i style="width:0%"></i></div>
+
+    <ul class="rows" id="rows"></ul>
+
+    <div class="dayrow">
+      <button type="button" class="btn primary" id="dayBtn">1 gün kaza kıldım (6 vakit)</button>
+      <span class="hint">Her vakitten birer tane düşer.</span>
+    </div>
+
+    <div class="sub">
+      <h3>Bitiş tahmini</h3>
+      <div class="inline">
+        <div class="field">
+          <label for="perDay">Günde kaç gün kaza?</label>
+          <input type="number" id="perDay" min="1" max="30" inputmode="numeric">
+        </div>
+        <span class="hint">1 gün = 6 vakit (5 farz + vitir)</span>
+      </div>
+      <p id="planOut" aria-live="polite"></p>
+    </div>
+
+    <details>
+      <summary>Toplamları elle düzenle</summary>
+      <div class="editgrid" id="editgrid"></div>
+      <p class="hint" style="margin-top:10px">Bir vakit için toplam kaza sayısını değiştirirsen kalan sayı kılınanlara göre yeniden hesaplanır.</p>
+    </details>
+
+    <details>
+      <summary>Sıfırla</summary>
+      <div style="margin-top:12px">
+        <button type="button" class="btn danger" id="resetAsk">Tüm kayıtları sil</button>
+        <div class="confirm" id="resetConfirm" hidden>
+          <p>Tüm hesap ve takip kayıtların silinecek. Emin misin?</p>
+          <div class="actions" style="margin:0">
+            <button type="button" class="btn danger" id="resetYes">Evet, sil</button>
+            <button type="button" class="btn ghost" id="resetNo">Vazgeç</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="h-nur">
+    <h2 id="h-nur"><span class="star" aria-hidden="true"></span>Namaz hakkında</h2>
+    <div class="tabs" role="tablist" aria-label="Ayetler ve hadisler">
+      <button type="button" class="tab" role="tab" id="tabAyet" aria-selected="true" aria-controls="paneAyet">Ayetler</button>
+      <button type="button" class="tab" role="tab" id="tabHadis" aria-selected="false" aria-controls="paneHadis" tabindex="-1">Hadisler</button>
+    </div>
+    <div id="paneAyet" role="tabpanel" aria-labelledby="tabAyet"><ul class="quotes" id="ayetList"></ul></div>
+    <div id="paneHadis" role="tabpanel" aria-labelledby="tabHadis" hidden><ul class="quotes" id="hadisList"></ul></div>
+    <p class="hint">Türkçe karşılıklar kısa ve serbest bir özettir. Tam metin için meal ve hadis kitaplarına bak.</p>
+  </section>
+
+  <div class="note">
+    <p><em>Niyet:</em> Niyet ettim Allah rızası için üzerimdeki ilk sabah namazının kazasını kılmaya.</p>
+    <p>Veriler yalnızca bu tarayıcıda saklanır. Hesap, bülûğdan itibaren günde beş vakit farz namaz ve vitir (Hanefî mezhebinde vacip) esasına dayanan yaklaşık bir değerdir. Fıkhî sorular için bir din görevlisine danış.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var PR = [
+    { id: 'sabah',  tr: 'Sabah',  ar: 'الفجر',   rek: 2 },
+    { id: 'ogle',   tr: 'Öğle',   ar: 'الظهر',   rek: 4 },
+    { id: 'ikindi', tr: 'İkindi', ar: 'العصر',   rek: 4 },
+    { id: 'aksam',  tr: 'Akşam',  ar: 'المغرب',  rek: 3 },
+    { id: 'yatsi',  tr: 'Yatsı',  ar: 'العشاء',  rek: 4 },
+    { id: 'vitir',  tr: 'Vitir',  ar: 'الوتر',   rek: 3, kind: 'vacip' }
+  ];
+  var KEY = 'kaza-takip-v1';
+  var DAY = 864e5;
+  var $ = function (s) { return document.querySelector(s); };
+  var nf = new Intl.NumberFormat('tr-TR');
+  var df = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function parse(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return NaN;
+    var a = s.split('-').map(Number);
+    return Date.UTC(a[0], a[1] - 1, a[2]);
+  }
+
+  var mem = null;
+  function load() {
+    try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {}
+    return mem;
+  }
+  function persist() {
+    mem = JSON.parse(JSON.stringify(state));
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var T = todayStr();
+  var state = load() || { birth: '1995-06-15', age: 15, start: T, exclude: 0, total: {}, done: {}, perDay: 1, today: { date: T, count: 0 }, saved: false };
+  state.total = state.total || {}; state.done = state.done || {};
+  state.today = state.today || { date: T, count: 0 };
+  state.perDay = state.perDay || 1;
+  if (state.saved && state.total.vitir === undefined) {
+    state.total.vitir = state.total.sabah || 0;
+    state.done.vitir = 0;
+  }
+
+  function remaining(id) {
+    var t = state.total[id] || 0, d = Math.min(state.done[id] || 0, t);
+    return t - d;
+  }
+  function bumpToday(n) {
+    var t = todayStr();
+    if (state.today.date !== t) state.today = { date: t, count: 0 };
+    state.today.count = Math.max(0, state.today.count + n);
+  }
+
+  /* Hesap */
+  function readForm() {
+    return {
+      birth: $('#birth').value,
+      age: parseInt($('#age').value, 10),
+      start: $('#start').value,
+      exclude: Math.max(0, parseInt($('#exclude').value, 10) || 0)
+    };
+  }
+  function calc(f) {
+    var b = parse(f.birth), s = parse(f.start);
+    if (isNaN(b)) return { err: 'Doğum tarihini gir.' };
+    if (isNaN(s)) return { err: 'Düzenli kılmaya başladığın tarihi gir.' };
+    if (!(f.age >= 9 && f.age <= 18)) return { err: 'Bülûğ yaşı 9 ile 18 arasında olmalı.' };
+    var d = new Date(b);
+    var bulug = Date.UTC(d.getUTCFullYear() + f.age, d.getUTCMonth(), d.getUTCDate());
+    var raw = Math.round((s - bulug) / DAY);
+    return { bulug: bulug, days: Math.max(0, raw - f.exclude) };
+  }
+
+  var lastCalc = null;
+  function renderPreview() {
+    var f = readForm(), c = calc(f), el = $('#preview'), save = $('#save');
+    lastCalc = c;
+    if (c.err) {
+      el.innerHTML = '<p class="none">' + c.err + '</p>';
+      save.disabled = true; return;
+    }
+    if (c.days <= 0) {
+      el.innerHTML = '<p class="sum">Bülûğ tarihin <strong>' + df.format(c.bulug) + '</strong>. Bu tarihlere göre kaza borcu görünmüyor.</p>';
+      save.disabled = true; return;
+    }
+    var rows = '', totRek = 0;
+    PR.forEach(function (p) {
+      totRek += c.days * p.rek;
+      rows += '<tr><td>' + p.tr + '<span class="ar" lang="ar" dir="rtl">' + p.ar + '</span></td><td>' + p.rek + ' rekat ' + (p.kind || 'farz') + '</td><td>' + nf.format(c.days) + '</td><td>' + nf.format(c.days * p.rek) + '</td></tr>';
+    });
+    el.innerHTML =
+      '<p class="sum">Bülûğ tarihin <strong>' + df.format(c.bulug) + '</strong>. Düzenli kılmaya başladığın güne kadar <strong>' + nf.format(c.days) + ' gün</strong> kaza borcu görünüyor.</p>' +
+      '<div class="tablewrap"><table><thead><tr><th>Vakit</th><th>Rekat</th><th>Kaza</th><th>Toplam rekat</th></tr></thead><tbody>' + rows +
+      '</tbody><tfoot><tr><td>Toplam</td><td></td><td>' + nf.format(c.days * PR.length) + '</td><td>' + nf.format(totRek) + '</td></tr></tfoot></table></div>';
+    save.disabled = false;
+  }
+
+  /* Takip */
+  function renderPlan() {
+    var mx = Math.max.apply(null, PR.map(function (p) { return remaining(p.id); }));
+    var el = $('#planOut');
+    if (mx <= 0) { el.textContent = 'Tüm kazalarını tamamladın. Allah kabul etsin.'; return; }
+    var per = Math.max(1, state.perDay || 1);
+    var need = Math.ceil(mx / per);
+    var fin = parse(todayStr()) + need * DAY;
+    var y = Math.floor(need / 365), m = Math.round((need % 365) / 30.44);
+    if (m === 12) { y++; m = 0; }
+    var parts = [];
+    if (y) parts.push(y + ' yıl');
+    if (m) parts.push(m + ' ay');
+    if (!parts.length) parts.push(need + ' gün');
+    el.innerHTML = 'Bu hızla yaklaşık <strong>' + parts.join(' ') + '</strong> sürer. Tahmini bitiş: <strong>' + df.format(fin) + '</strong>.';
+  }
+
+  function render() {
+    var show = !!state.saved;
+    $('#tracker').hidden = !show;
+    $('#trackerEmpty').hidden = show;
+    $('#birthHint').hidden = show;
+    if (!show) return;
+
+    if (state.today.date !== todayStr()) state.today = { date: todayStr(), count: 0 };
+    var remAll = 0, rekAll = 0, totAll = 0, doneAll = 0, html = '';
+    PR.forEach(function (p) {
+      var t = state.total[p.id] || 0, d = Math.min(state.done[p.id] || 0, t), r = t - d;
+      var pct = t ? Math.round(d / t * 100) : 100;
+      remAll += r; rekAll += r * p.rek; totAll += t; doneAll += d;
+      html += '<li class="row" data-id="' + p.id + '">' +
+        '<div class="who"><div class="nm">' + p.tr + '<span class="ar" lang="ar" dir="rtl">' + p.ar + '</span></div>' +
+        '<div class="meta">' + p.rek + ' rekat ' + (p.kind || 'farz') + ' · ' + nf.format(d) + ' / ' + nf.format(t) + ' kılındı</div></div>' +
+        '<div class="rem"><span class="n">' + nf.format(r) + '</span><span class="l">kalan</span></div>' +
+        '<div class="ctrl">' +
+        '<button type="button" class="btn ghost icon" data-act="dec" aria-label="' + p.tr + ' kazasından birini geri al"' + (d ? '' : ' disabled') + '>−</button>' +
+        '<button type="button" class="btn primary" data-act="inc" aria-label="' + p.tr + ' kazası kıldım"' + (r ? '' : ' disabled') + '>+1 Kıldım</button>' +
+        '</div>' +
+        '<div class="bar" role="progressbar" aria-label="' + p.tr + ' ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+        '</li>';
+    });
+    $('#rows').innerHTML = html;
+    $('#stRem').textContent = nf.format(remAll);
+    $('#stRek').textContent = nf.format(rekAll);
+    $('#stToday').textContent = nf.format(state.today.count);
+    var tp = totAll ? Math.round(doneAll / totAll * 100) : 100;
+    $('#pctTxt').textContent = '%' + tp;
+    $('#pctBar').setAttribute('aria-valuenow', tp);
+    $('#pctBar').firstElementChild.style.width = tp + '%';
+    $('#dayBtn').disabled = remAll <= 0;
+    PR.forEach(function (p) { var i = $('#edit-' + p.id); if (i && document.activeElement !== i) i.value = state.total[p.id] || 0; });
+    var pd = $('#perDay'); if (document.activeElement !== pd) pd.value = state.perDay;
+    renderPlan();
+  }
+
+  function focusBtn(id, act) {
+    var b = document.querySelector('.row[data-id="' + id + '"] [data-act="' + act + '"]');
+    if (b && !b.disabled) b.focus();
+  }
+
+  /* Başlangıç */
+  $('#birth').value = state.birth;
+  $('#birth').max = todayStr();
+  $('#age').value = state.age;
+  $('#start').value = state.start;
+  $('#exclude').value = state.exclude;
+  $('#editgrid').innerHTML = PR.map(function (p) {
+    return '<div class="field"><label for="edit-' + p.id + '">' + p.tr + '</label><input type="number" id="edit-' + p.id + '" min="0" inputmode="numeric" data-edit="' + p.id + '"></div>';
+  }).join('');
+
+  ['birth', 'age', 'start', 'exclude'].forEach(function (id) {
+    $('#' + id).addEventListener('input', renderPreview);
+  });
+
+  $('#calc').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = readForm(), c = calc(f);
+    if (c.err || c.days <= 0) return;
+    state.birth = f.birth; state.age = f.age; state.start = f.start; state.exclude = f.exclude;
+    PR.forEach(function (p) {
+      state.total[p.id] = c.days;
+      state.done[p.id] = Math.min(state.done[p.id] || 0, c.days);
+    });
+    state.saved = true;
+    persist(); render();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('#tracker').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  $('#rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var row = b.closest('.row'), id = row.getAttribute('data-id'), act = b.getAttribute('data-act');
+    var t = state.total[id] || 0, d = Math.min(state.done[id] || 0, t);
+    if (act === 'inc' && d < t) { state.done[id] = d + 1; bumpToday(1); }
+    if (act === 'dec' && d > 0) { state.done[id] = d - 1; bumpToday(-1); }
+    persist(); render(); focusBtn(id, act);
+  });
+
+  $('#dayBtn').addEventListener('click', function () {
+    var n = 0;
+    PR.forEach(function (p) {
+      if (remaining(p.id) > 0) { state.done[p.id] = Math.min(state.done[p.id] || 0, state.total[p.id]) + 1; n++; }
+    });
+    if (n) bumpToday(n);
+    persist(); render();
+  });
+
+  $('#perDay').addEventListener('input', function () {
+    var v = parseInt(this.value, 10);
+    state.perDay = Math.min(30, Math.max(1, isNaN(v) ? 1 : v));
+    persist(); renderPlan();
+  });
+
+  $('#editgrid').addEventListener('change', function (e) {
+    var id = e.target.getAttribute('data-edit');
+    if (!id) return;
+    var v = Math.max(0, parseInt(e.target.value, 10) || 0);
+    state.total[id] = v;
+    state.done[id] = Math.min(state.done[id] || 0, v);
+    persist(); render();
+    e.target.value = v;
+  });
+
+  $('#resetAsk').addEventListener('click', function () { $('#resetConfirm').hidden = false; });
+  $('#resetNo').addEventListener('click', function () { $('#resetConfirm').hidden = true; });
+  $('#resetYes').addEventListener('click', function () {
+    var t = todayStr();
+    state = { birth: '1995-06-15', age: 15, start: t, exclude: 0, total: {}, done: {}, perDay: 1, today: { date: t, count: 0 }, saved: false };
+    persist();
+    $('#birth').value = state.birth; $('#age').value = state.age; $('#start').value = state.start; $('#exclude').value = 0;
+    $('#resetConfirm').hidden = true;
+    renderPreview(); render();
+    window.scrollTo(0, 0);
+  });
+
+  var AYET = [
+    { ar: "وَأَقِمِ الصَّلَاةَ لِذِكْرِي", tr: "Beni anmak için namaz kıl.", src: "Tâhâ, 14" },
+    { ar: "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا", tr: "Namaz, müminlere belirli vakitlerde farz kılınmıştır.", src: "Nisâ, 103" },
+    { ar: "حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ وَقُومُوا لِلَّهِ قَانِتِينَ", tr: "Namazlara ve orta namaza devam edin; Allah için saygıyla durun.", src: "Bakara, 238" },
+    { ar: "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ", tr: "Sabır ve namazla yardım dileyin.", src: "Bakara, 45" },
+    { ar: "إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ", tr: "Namaz, hayâsızlıktan ve kötülükten alıkoyar.", src: "Ankebût, 45" },
+    { ar: "قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ", tr: "Müminler kurtuluşa erdi. Onlar namazlarında huşu içinde olanlardır.", src: "Mü’minûn, 1-2" }
+  ];
+  var HADIS = [
+    { tr: "Bir kimse namazı unutur ya da uyuyup kalırsa, hatırladığında onu kılsın. Bunun kefareti budur.", src: "Hz. Muhammed (s.a.v.), Enes b. Mâlik’ten · Buhârî, Müslim" },
+    { tr: "Birinizin kapısının önünden bir nehir aksa ve her gün beş defa onda yıkansa, üzerinde kir kalır mı? Beş vakit namaz da böyledir; Allah onunla günahları siler.", src: "Hz. Muhammed (s.a.v.), Ebû Hureyre’den · Buhârî, Müslim" },
+    { tr: "Kıyamet gününde kulun ilk hesaba çekileceği amel namazdır. Namazı düzgün çıkan kurtuluşa erer, bozuk çıkan ziyana uğrar.", src: "Hz. Muhammed (s.a.v.), Ebû Hureyre’den · Tirmizî, Ebû Dâvûd, Nesâî" },
+    { tr: "Gözümün aydınlığı namazda kılındı.", src: "Hz. Muhammed (s.a.v.), Enes b. Mâlik’ten · Nesâî, Ahmed b. Hanbel" }
+  ];
+  $('#ayetList').innerHTML = AYET.map(function (a) {
+    return '<li class="quote"><div class="q-ar" lang="ar" dir="rtl">' + a.ar + '</div><p class="q-tr">' + a.tr + '</p><p class="q-src">' + a.src + '</p></li>';
+  }).join('');
+  $('#hadisList').innerHTML = HADIS.map(function (h) {
+    return '<li class="quote"><p class="q-had">' + h.tr + '</p><p class="q-src">' + h.src + '</p></li>';
+  }).join('');
+  var tabs = [$('#tabAyet'), $('#tabHadis')], panes = [$('#paneAyet'), $('#paneHadis')];
+  function pick(i) {
+    tabs.forEach(function (t, j) {
+      t.setAttribute('aria-selected', j === i ? 'true' : 'false');
+      t.tabIndex = j === i ? 0 : -1;
+      panes[j].hidden = j !== i;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(i); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var n = (i + 1) % 2; pick(n); tabs[n].focus(); }
+    });
+  });
+
+  renderPreview();
+  render();
+})();
+</script>
+
+</body></html>
